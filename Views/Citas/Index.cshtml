@@ -1,0 +1,73 @@
+@model List<Cita>
+@{
+    ViewData["Title"] = "Citas";
+    string? filtro = ViewBag.Especialidad;
+    int? nuevaId = TempData["NuevaId"] as int?;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Citas</h1>
+    <a asp-action="Crear" class="btn btn-primary btn-grande">+ Nueva cita</a>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">✔ @mensaje</div>
+}
+
+<form asp-action="Index" method="get" class="filtro">
+    <label for="especialidad" class="form-label">Filtrar por especialidad</label>
+    <div class="d-flex gap-2">
+        <select id="especialidad" name="especialidad" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var e in Cita.Especialidades)
+            {
+                <option value="@e" selected="@(e == filtro)">@e</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+    </div>
+</form>
+
+<p class="cantidad">Mostrando <strong>@Model.Count</strong> de @ViewBag.Total citas</p>
+
+@if (Model.Count == 0)
+{
+    <p class="alert alert-info">No hay citas de esta especialidad. <a asp-action="Index">Ver todas</a></p>
+}
+else
+{
+    <table class="tabla-citas">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Paciente</th>
+                <th>Especialidad</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr class="@(c.EsDeHoy ? "cita-hoy" : "")">
+                    <td class="c-fecha">
+                        @c.FechaCita?.ToString("ddd dd/MM/yyyy")
+                        @if (c.EsDeHoy)
+                        {
+                            <span class="etiqueta-hoy">HOY</span>
+                        }
+                    </td>
+                    <td class="c-hora">@c.Hora</td>
+                    <td class="c-paciente">
+                        @c.Paciente
+                        @if (c.Id == nuevaId)
+                        {
+                            <span class="etiqueta-nueva">Nueva</span>
+                        }
+                    </td>
+                    <td class="c-especialidad">@c.Especialidad</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

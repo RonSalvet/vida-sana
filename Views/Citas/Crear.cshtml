@@ -1,0 +1,82 @@
+@model Cita
+@{
+    ViewData["Title"] = "Nueva cita";
+    var hoy = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<h1>Nueva cita</h1>
+<p>Los campos con <span class="obligatorio">*</span> son obligatorios.</p>
+
+<form asp-action="Crear" method="post" class="formulario" id="form-cita">
+
+    <fieldset>
+        <legend>1. Datos del paciente</legend>
+
+        <div class="campo campo-ancho">
+            <label asp-for="Paciente">Paciente <span class="obligatorio">*</span></label>
+            <input asp-for="Paciente" class="form-control" autocomplete="off" aria-describedby="ayuda-paciente error-paciente" />
+            <small id="ayuda-paciente">Nombre y apellido. Ej.: María Pérez Rojas</small>
+            <span asp-validation-for="Paciente" id="error-paciente" class="error"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Cedula">Cédula de identidad <span class="obligatorio">*</span></label>
+            <input asp-for="Cedula" class="form-control" inputmode="numeric" autocomplete="off" aria-describedby="ayuda-cedula error-cedula" />
+            <small id="ayuda-cedula">Solo números, de 5 a 8 dígitos. Ej.: 7654321</small>
+            <span asp-validation-for="Cedula" id="error-cedula" class="error"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="FechaNacimiento">Fecha de nacimiento <span class="obligatorio">*</span></label>
+            <input asp-for="FechaNacimiento" class="form-control" max="@hoy" data-msg-max="@Cita.MsgNacimientoFutura" aria-describedby="ayuda-nacimiento error-nacimiento" />
+            <small id="ayuda-nacimiento">Día, mes y año. Ej.: 25/03/2015</small>
+            <span asp-validation-for="FechaNacimiento" id="error-nacimiento" class="error"></span>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>2. Datos de la cita</legend>
+
+        <div class="campo campo-ancho">
+            <label asp-for="Especialidad">Especialidad <span class="obligatorio">*</span></label>
+            <select asp-for="Especialidad" asp-items="new SelectList(Cita.Especialidades)" class="form-select" data-val-pediatria="@Cita.MsgPediatria" aria-describedby="ayuda-especialidad error-especialidad">
+                <option value="">Elija una especialidad</option>
+            </select>
+            <small id="ayuda-especialidad">Pediatría atiende a menores de 15 años.</small>
+            <span asp-validation-for="Especialidad" id="error-especialidad" class="error"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="FechaCita">Fecha de la cita <span class="obligatorio">*</span></label>
+            <input asp-for="FechaCita" class="form-control" min="@hoy" data-msg-min="@Cita.MsgCitaPasada" data-val-domingo="@Cita.MsgDomingo" aria-describedby="ayuda-fecha error-fecha" />
+            <small id="ayuda-fecha">De hoy en adelante, de lunes a sábado.</small>
+            <span asp-validation-for="FechaCita" id="error-fecha" class="error"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Hora">Hora <span class="obligatorio">*</span></label>
+            <select asp-for="Hora" asp-items="new SelectList(Cita.Horas)" class="form-select" aria-describedby="ayuda-hora error-hora">
+                <option value="">Elija una hora</option>
+            </select>
+            <small id="ayuda-hora">De 08:00 a 18:00, cada 30 minutos.</small>
+            <span asp-validation-for="Hora" id="error-hora" class="error"></span>
+        </div>
+
+        <div class="campo campo-ancho">
+            <label asp-for="Motivo">Motivo de la consulta (opcional)</label>
+            <textarea asp-for="Motivo" class="form-control" rows="3" aria-describedby="contador error-motivo"></textarea>
+            <small id="contador">0 de 200 caracteres</small>
+            <span asp-validation-for="Motivo" id="error-motivo" class="error"></span>
+        </div>
+    </fieldset>
+
+    <div class="botones">
+        <button type="submit" class="btn btn-primary btn-grande">Guardar cita</button>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-grande">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/citas.js" asp-append-version="true"></script>
+}
